@@ -145,9 +145,32 @@ class Post extends Model
     //Post Category tag, comments Functions End
 
 
-    //Product Functions 
+    //Product Functions
     public function productCtgs(){
         return $this->hasMany(PostAttribute::class,'src_id')->where('type',0)->orderBy('drag','asc');
+    }
+
+    //Fixed category price: the first assigned category (or its parent) with a price sets the product price.
+    public function applyCategoryPrice(){
+        foreach($this->productCtgs()->get() as $postCtg){
+            $ctg = Attribute::where('type',0)->find($postCtg->reff_id);
+            while($ctg){
+                if($ctg->amounts > 0){
+                    $this->regular_price = $ctg->amounts;
+                    if($this->discount_type=='flat' && $this->discount > 0 && $this->discount < $this->regular_price){
+                        $this->final_price = $this->regular_price - $this->discount;
+                    }elseif($this->discount_type=='percent' && $this->discount > 0 && $this->discount < 100){
+                        $this->final_price = $this->regular_price - ($this->regular_price * $this->discount/100);
+                    }else{
+                        $this->final_price = $this->regular_price;
+                    }
+                    $this->save();
+                    return true;
+                }
+                $ctg = $ctg->parent_id ? Attribute::where('type',0)->find($ctg->parent_id) : null;
+            }
+        }
+        return false;
     }
 
     public function productTags(){

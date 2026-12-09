@@ -447,6 +447,9 @@ class EcommerceController extends Controller
         $product->productCtgs()->delete();
        }
 
+       //Fixed category price
+       $product->applyCategoryPrice();
+
 
        //Tags posts
       if($r->tags){
@@ -778,6 +781,9 @@ class EcommerceController extends Controller
 
           $product->save();
 
+          //Fixed category price overrides manual price
+          $product->applyCategoryPrice();
+
         }
 
 
@@ -1062,6 +1068,7 @@ class EcommerceController extends Controller
             'name' => 'required|max:191',
             'seo_title' => 'nullable|max:200',
             'old_id' => 'nullable|numeric',
+            'amounts' => 'nullable|numeric|min:0',
             'seo_desc' => 'nullable|max:200',
             //'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             //'banner' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
@@ -1074,6 +1081,7 @@ class EcommerceController extends Controller
 
         $category->name=$r->name;
         $category->old_id=$r->old_id;
+        $category->amounts=$r->amounts ?: null;
         $category->description=$r->description;
         $category->seo_title=$r->seo_title;
         $category->seo_description=$r->seo_description;
@@ -1177,6 +1185,14 @@ class EcommerceController extends Controller
       $category->fetured =$r->fetured?1:0;
       $category->editedby_id =Auth::id();
       $category->save();
+
+      //Fixed category price: update every product in this category
+      if($category->amounts > 0){
+        $productIds = PostAttribute::where('type',0)->where('reff_id',$category->id)->pluck('src_id');
+        foreach(Post::where('type',2)->whereIn('id',$productIds)->get() as $ctgProduct){
+          $ctgProduct->applyCategoryPrice();
+        }
+      }
       Session()->flash('success','Your Are Successfully Done');
       return redirect()->back();
 

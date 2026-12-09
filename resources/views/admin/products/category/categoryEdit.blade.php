@@ -61,6 +61,14 @@
                                 </div>
                                 --}}
                                 <div class="form-group">
+                                    <label for="amounts">Price (Tk)</label>
+                                    <input type="number" step="0.01" min="0" class="form-control {{$errors->has('amounts')?'error':''}}" name="amounts" placeholder="Fixed price for all products of this category" value="{{old('amounts', $category->amounts)}}" />
+                                    <small class="text-muted">Set korle ei category-r sob product er price automatic ei taka hobe.</small>
+                                    @if ($errors->has('amounts'))
+                                    <p style="color: red; margin: 0; font-size: 10px;">{{ $errors->first('amounts') }}</p>
+                                    @endif
+                                </div>
+                                <div class="form-group">
                                     <label for="parent_id">Parent Category</label>
                                     <select name="parent_id" class="form-control">
                                         <option value="">Select Category</option>
