@@ -79,7 +79,10 @@
     .kpd-qty input[type=button]:hover { background: var(--ks-blue-soft, #E8F1FD); color: var(--ks-blue, #1E7BE8); }
     .kpd-qty input[type=number] { width: 52px; text-align: center; font-size: 17px; font-weight: 700; }
 
-    .kpd-page a.kpd-btn { position: relative; flex: 1 1 170px; display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 18px; border-radius: 12px; font-size: 16px; font-weight: 600; letter-spacing: .01em; box-shadow: none; transition: background .2s, color .2s, transform .2s, box-shadow .2s; }
+    .kpd-qty { flex: 0 0 auto; }
+    /* buttons never wrap their text; when the row is too narrow, Buy Now drops to its own full-width row */
+    .kpd-page a.kpd-btn { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; margin: 0; padding: 0 20px; border-radius: 12px; font-size: 16px; line-height: 1; font-weight: 600; letter-spacing: .01em; text-transform: none; white-space: nowrap; box-shadow: none; transition: background .2s, color .2s, transform .2s, box-shadow .2s; }
+    .kpd-page a.kpd-btn span { white-space: nowrap; }
     .kpd-page a.kpd-btn:hover { transform: translateY(-1px); text-decoration: none; }
     .kpd-page a.kpd-btn img { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 22px; }
     .kpd-page a.kpd-cart { background: #fff !important; color: var(--ks-navy, #0B1C3D) !important; border: 1.5px solid var(--ks-navy, #0B1C3D) !important; }
